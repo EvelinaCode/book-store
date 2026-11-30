@@ -65,3 +65,65 @@ test("rejects an expired token", async ({ request }) => {
 
   expect(response.status()).toBe(401);
 });
+
+test("rejects an inactive user with an existing token", async ({
+  request,
+  testUser,
+  db,
+}) => {
+  // Block the user after login
+  await db.user.update({
+    where: { email: testUser.email },
+    data: { isActive: false },
+  });
+
+  // Try to access a protected endpoint with the old token
+  const response = await request.get("/api/auth/me", {
+    headers: {
+      Authorization: `Bearer ${testUser.token}`,
+    },
+  });
+
+  expect(response.status()).toBe(401);
+});
+
+test("rejects a deleted user with an existing token", async ({
+  request,
+  testUser,
+  db,
+}) => {
+  await db.user.delete({
+    where: { email: testUser.email },
+  });
+
+  const response = await request.get("/api/auth/me", {
+    headers: {
+      Authorization: `Bearer ${testUser.token}`,
+    },
+  });
+
+  expect(response.status()).toBe(401);
+});
+
+test("uses the updated role from the database", async ({
+  request,
+  testUser,
+  db,
+}) => {
+  await db.user.update({
+    where: { email: testUser.email },
+    data: { role: "ADMIN" },
+  });
+
+  const response = await request.get("/api/auth/me", {
+    headers: {
+      Authorization: `Bearer ${testUser.token}`,
+    },
+  });
+
+  expect(response.status()).toBe(200);
+
+  const body = await response.json();
+
+  expect(body.user.role).toBe("ADMIN");
+});

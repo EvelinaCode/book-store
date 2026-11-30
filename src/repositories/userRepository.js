@@ -6,6 +6,17 @@ export function findUserByEmail(email) {
   });
 }
 
+export function findUserById(id) {
+  return prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      role: true,
+      isActive: true,
+    },
+  });
+}
+
 export function createUser(data) {
   return prisma.user.create({
     data,
