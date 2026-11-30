@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const prismaMock = vi.hoisted(() => ({
-  book: {
-    findMany: vi.fn(),
-    count: vi.fn(),
-  },
+const repositoryMock = vi.hoisted(() => ({
+  findBooks: vi.fn(),
 }));
 
-vi.mock("../src/config/prisma.js", () => ({
-  default: prismaMock,
+vi.mock("../src/repositories/bookRepository.js", () => ({
+  findBooks: repositoryMock.findBooks,
 }));
 
 import { getBooks } from "../src/services/bookService.js";
@@ -18,50 +15,27 @@ describe("getBooks", () => {
     vi.clearAllMocks();
   });
 
-  it("should return paginated books", async () => {
-    // Arrange
-    const mockBooks = [
-      {
-        id: 1,
-        title: "Book 1",
-        author: "Author 1",
-        price: 20,
-        stock: 5,
-      },
-    ];
+  it("should return paginated books from repository", async () => {
+    const filters = { page: 1, limit: 10 };
 
-    prismaMock.book.findMany.mockResolvedValue(mockBooks);
-    prismaMock.book.count.mockResolvedValue(1);
-
-    // Act
-    const result = await getBooks({
-      page: 1,
-      limit: 10,
-    });
-
-    // Assert - result
-    expect(result).toEqual({
-      data: mockBooks,
+    const expectedResult = {
+      data: [
+        { id: 1, title: "Book 1", author: "Author 1", price: 20, stock: 5 },
+      ],
       pagination: {
         page: 1,
         limit: 10,
         total: 1,
         totalPages: 1,
       },
-    });
+    };
 
-    // Assert - Prisma queries
-    expect(prismaMock.book.findMany).toHaveBeenCalledTimes(1);
-    expect(prismaMock.book.findMany).toHaveBeenCalledWith({
-      where: {},
-      orderBy: { id: "asc" },
-      skip: 0,
-      take: 10,
-    });
+    repositoryMock.findBooks.mockResolvedValue(expectedResult);
 
-    expect(prismaMock.book.count).toHaveBeenCalledTimes(1);
-    expect(prismaMock.book.count).toHaveBeenCalledWith({
-      where: {},
-    });
+    const result = await getBooks(filters);
+
+    expect(result).toEqual(expectedResult);
+    expect(repositoryMock.findBooks).toHaveBeenCalledTimes(1);
+    expect(repositoryMock.findBooks).toHaveBeenCalledWith(filters);
   });
 });

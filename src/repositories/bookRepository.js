@@ -44,15 +44,11 @@ const findBooks = async ({
   }
 
   if (inStock === true) {
-    where.stock = {
-      gt: 0,
-    };
+    where.stock = { gt: 0 };
   }
 
   if (inStock === false) {
-    where.stock = {
-      equals: 0,
-    };
+    where.stock = { equals: 0 };
   }
 
   const sortOptions = {
@@ -60,10 +56,11 @@ const findBooks = async ({
     price_desc: { price: "desc" },
     title_asc: { title: "asc" },
     title_desc: { title: "desc" },
+    createdAt_asc: { createdAt: "asc" },
+    createdAt_desc: { createdAt: "desc" },
   };
 
   const orderBy = sortOptions[sort] ?? { id: "asc" };
-
   const offset = (page - 1) * limit;
 
   const [books, total] = await Promise.all([
@@ -73,13 +70,8 @@ const findBooks = async ({
       skip: offset,
       take: limit,
     }),
-
-    prisma.book.count({
-      where,
-    }),
+    prisma.book.count({ where }),
   ]);
-
-  const totalPages = Math.ceil(total / limit);
 
   return {
     data: books,
@@ -87,12 +79,20 @@ const findBooks = async ({
       page,
       limit,
       total,
-      totalPages,
+      totalPages: Math.ceil(total / limit),
     },
   };
 };
 
-const createBook = async ({ title, author, category, price, stock }) => {
+const createBook = async ({
+  title,
+  author,
+  category,
+  price,
+  stock,
+  isbn,
+  description,
+}) => {
   return prisma.book.create({
     data: {
       title,
@@ -100,30 +100,33 @@ const createBook = async ({ title, author, category, price, stock }) => {
       category,
       price,
       stock,
+      isbn,
+      description,
     },
   });
 };
 
 const findBookById = async (id) => {
   return prisma.book.findUnique({
-    where: {
-      id: Number(id),
-    },
+    where: { id: Number(id) },
   });
 };
 
-const updateBook = async (id, { title, author, category, price, stock }) => {
+const updateBook = async (
+  id,
+  { title, author, category, price, stock, isbn, description },
+) => {
   try {
     return await prisma.book.update({
-      where: {
-        id: Number(id),
-      },
+      where: { id: Number(id) },
       data: {
         title,
         author,
         category,
         price,
         stock,
+        isbn,
+        description,
       },
     });
   } catch (error) {
@@ -136,7 +139,15 @@ const updateBook = async (id, { title, author, category, price, stock }) => {
 };
 
 const patchBook = async (id, bookData) => {
-  const allowedFields = ["title", "author", "category", "price", "stock"];
+  const allowedFields = [
+    "title",
+    "author",
+    "category",
+    "price",
+    "stock",
+    "isbn",
+    "description",
+  ];
 
   const data = {};
 
@@ -152,9 +163,7 @@ const patchBook = async (id, bookData) => {
 
   try {
     return await prisma.book.update({
-      where: {
-        id: Number(id),
-      },
+      where: { id: Number(id) },
       data,
     });
   } catch (error) {
@@ -169,9 +178,7 @@ const patchBook = async (id, bookData) => {
 const deleteBook = async (id) => {
   try {
     return await prisma.book.delete({
-      where: {
-        id: Number(id),
-      },
+      where: { id: Number(id) },
     });
   } catch (error) {
     if (error.code === "P2025") {
