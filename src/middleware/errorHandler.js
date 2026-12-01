@@ -9,8 +9,24 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (err.code === "P2002") {
+    const target = err.meta?.target;
+
+    const fields = Array.isArray(target)
+      ? target
+      : typeof target === "string"
+        ? [target]
+        : [];
+
+    let message = "A record with this value already exists";
+
+    if (fields.includes("isbn")) {
+      message = "A book with this ISBN already exists";
+    } else if (fields.includes("email")) {
+      message = "A user with this email already exists";
+    }
+
     return res.status(409).json({
-      error: "A book with this ISBN already exists",
+      error: message,
     });
   }
 
