@@ -22,3 +22,40 @@ export function createUser(data) {
     data,
   });
 }
+
+export function findAllUsers() {
+  return prisma.user.findMany({
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      isActive: true,
+      createdAt: true,
+    },
+    orderBy: {
+      id: "asc",
+    },
+  });
+}
+
+export async function updateUserStatus(id, isActive) {
+  try {
+    return await prisma.user.update({
+      where: { id },
+      data: { isActive },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+      },
+    });
+  } catch (error) {
+    if (error.code === "P2025") {
+      return null;
+    }
+
+    throw error;
+  }
+}
