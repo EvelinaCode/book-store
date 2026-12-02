@@ -5,13 +5,16 @@ REST API for a book-store catalog and user authentication, built with Express, P
 ## Current features
 
 - Browse a catalog of books with pagination, search, filters, and sorting.
-- Create, update, and delete books.
+- Create, update, and delete books (admin only).
 - Register users, log in, and retrieve the authenticated user's profile.
+- Support USER and ADMIN roles with role-based authorization.
+- Allow admins to view users and activate or deactivate accounts.
+- Prevent inactive users from accessing protected endpoints.
 - Validate request bodies and query parameters with Zod.
 - Protect passwords with bcrypt and authenticate requests with JWT.
 - Run API tests with Playwright and unit tests with Vitest.
 
-> This is currently the API foundation for the store. Cart, checkout, orders, admin-only inventory management, and AI recommendations are planned next.
+> This project currently focuses on the backend API foundation. Cart, checkout, orders, and AI recommendations are planned next.
 
 ## Requirements
 
@@ -29,9 +32,12 @@ REST API for a book-store catalog and user authentication, built with Express, P
 2. Create a `.env` file in the project root:
 
    ```env
-   DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/book_store"
+   DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/bookstore"
    JWT_SECRET="replace-this-with-a-long-random-secret"
    PORT=3000
+
+   ADMIN_EMAIL="admin@example.com"
+   ADMIN_PASSWORD="your-secure-password"
    ```
 
 3. Apply database migrations:
@@ -40,7 +46,7 @@ REST API for a book-store catalog and user authentication, built with Express, P
    npx prisma migrate dev
    ```
 
-4. Add sample books:
+4. Add sample books and create the admin account:
 
    ```bash
    npm run seed
@@ -56,13 +62,13 @@ The API runs at `http://localhost:3000`.
 
 ## Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `npm start` | Start the API server. |
-| `npm run dev` | Start the API with Nodemon. |
-| `npm run seed` | Add sample books when the database has no books. |
-| `npm test` | Run Playwright API tests. |
-| `npm run test:unit -- --run` | Run Vitest unit tests once. |
+| Command                      | Purpose                                                  |
+| ---------------------------- | -------------------------------------------------------- |
+| `npm start`                  | Start the API server.                                    |
+| `npm run dev`                | Start the API with Nodemon.                              |
+| `npm run seed`               | Add sample books and create the admin account if needed. |
+| `npm test`                   | Run Playwright API tests.                                |
+| `npm run test:unit -- --run` | Run Vitest unit tests once.                              |
 
 ## Authentication
 
@@ -97,26 +103,54 @@ Use the token for authenticated endpoints:
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
+The API supports two user roles:
+
+- `USER` – regular authenticated user.
+- `ADMIN` – administrator with access to management endpoints.
+
+Inactive users cannot access protected endpoints, even if they have a previously issued JWT.
+
+## Admin account
+
+The seed script supports creating an admin account using the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables.
+
+Admin users can:
+
+- Create, update, and delete books.
+- View registered users.
+- Activate and deactivate user accounts.
+
+Admin endpoints require authentication and the `ADMIN` role.
+
 ## Endpoints
 
 ### Authentication
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `POST` | `/api/auth/register` | Register a new user. |
-| `POST` | `/api/auth/login` | Log in and receive a JWT. |
-| `GET` | `/api/auth/me` | Return the authenticated user's ID and role. |
+| Method | Endpoint             | Description                                  |
+| ------ | -------------------- | -------------------------------------------- |
+| `POST` | `/api/auth/register` | Register a new user.                         |
+| `POST` | `/api/auth/login`    | Log in and receive a JWT.                    |
+| `GET`  | `/api/auth/me`       | Return the authenticated user's ID and role. |
 
 ### Books
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/books` | Return a paginated list of books. |
-| `GET` | `/api/books/:id` | Return one book. |
-| `POST` | `/api/books` | Create a book. |
-| `PUT` | `/api/books/:id` | Replace a book. |
-| `PATCH` | `/api/books/:id` | Update selected book fields. |
-| `DELETE` | `/api/books/:id` | Delete a book. |
+| Method   | Endpoint         | Description                               |
+| -------- | ---------------- | ----------------------------------------- |
+| `GET`    | `/api/books`     | Return a paginated list of books.         |
+| `GET`    | `/api/books/:id` | Return one book.                          |
+| `POST`   | `/api/books`     | Create a book (admin only).               |
+| `PUT`    | `/api/books/:id` | Replace a book (admin only).              |
+| `PATCH`  | `/api/books/:id` | Update selected book fields (admin only). |
+| `DELETE` | `/api/books/:id` | Delete a book (admin only).               |
+
+### Admin
+
+All admin endpoints require authentication and the `ADMIN` role.
+
+| Method  | Endpoint                      | Description                    |
+| ------- | ----------------------------- | ------------------------------ |
+| `GET`   | `/api/admin/users`            | Return a list of users.        |
+| `PATCH` | `/api/admin/users/:id/status` | Activate or deactivate a user. |
 
 ## Book fields
 
@@ -138,17 +172,17 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 `GET /api/books` supports these optional query parameters:
 
-| Parameter | Example | Description |
-| --- | --- | --- |
-| `page` | `page=2` | Page number, starting at 1. |
-| `limit` | `limit=10` | Results per page, from 1 to 100. |
-| `search` | `search=clean` | Case-insensitive title search. |
-| `category` | `category=Programming` | Exact category filter. |
-| `author` | `author=martin` | Case-insensitive author search. |
-| `minPrice` | `minPrice=20` | Minimum price, inclusive. |
-| `maxPrice` | `maxPrice=50` | Maximum price, inclusive. |
-| `inStock` | `inStock=true` | `true` for available books, `false` for out-of-stock books. |
-| `sort` | `sort=price_asc` | One of the supported sort values below. |
+| Parameter  | Example                | Description                                                 |
+| ---------- | ---------------------- | ----------------------------------------------------------- |
+| `page`     | `page=2`               | Page number, starting at 1.                                 |
+| `limit`    | `limit=10`             | Results per page, from 1 to 100.                            |
+| `search`   | `search=clean`         | Case-insensitive title search.                              |
+| `category` | `category=Programming` | Exact category filter.                                      |
+| `author`   | `author=martin`        | Case-insensitive author search.                             |
+| `minPrice` | `minPrice=20`          | Minimum price, inclusive.                                   |
+| `maxPrice` | `maxPrice=50`          | Maximum price, inclusive.                                   |
+| `inStock`  | `inStock=true`         | `true` for available books, `false` for out-of-stock books. |
+| `sort`     | `sort=price_asc`       | One of the supported sort values below.                     |
 
 Supported `sort` values:
 
@@ -203,12 +237,17 @@ Run the unit tests once:
 npm run test:unit -- --run
 ```
 
+The project uses:
+
+- **Playwright** for API integration tests.
+- **Vitest** for unit tests.
+
 ## Project structure
 
 ```text
 src/
   controllers/   HTTP request and response handling
-  middleware/    Authentication, validation, and error handling
+  middleware/    Authentication, authorization, validation, and error handling
   repositories/  Database access helpers
   routes/        API endpoint definitions
   services/      Application and business logic
