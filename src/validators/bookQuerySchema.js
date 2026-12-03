@@ -9,6 +9,11 @@ const allowedSorts = [
   "createdAt_desc",
 ];
 
+const priceAgorotQuerySchema = z
+  .string()
+  .regex(/^\d+$/, "Price must be a non-negative integer in agorot")
+  .transform(Number);
+
 export const bookQuerySchema = z
   .object({
     page: z
@@ -38,17 +43,9 @@ export const bookQuerySchema = z
 
     author: z.string().min(1, "author must be a non-empty string").optional(),
 
-    minPrice: z
-      .string()
-      .regex(/^\d+(\.\d+)?$/, "minPrice must be a non-negative number")
-      .transform(Number)
-      .optional(),
+    minPriceAgorot: priceAgorotQuerySchema.optional(),
 
-    maxPrice: z
-      .string()
-      .regex(/^\d+(\.\d+)?$/, "maxPrice must be a non-negative number")
-      .transform(Number)
-      .optional(),
+    maxPriceAgorot: priceAgorotQuerySchema.optional(),
 
     inStock: z
       .enum(["true", "false"], {
@@ -65,14 +62,14 @@ export const bookQuerySchema = z
   .strict()
   .superRefine((query, ctx) => {
     if (
-      query.minPrice !== undefined &&
-      query.maxPrice !== undefined &&
-      query.minPrice > query.maxPrice
+      query.minPriceAgorot !== undefined &&
+      query.maxPriceAgorot !== undefined &&
+      query.minPriceAgorot > query.maxPriceAgorot
     ) {
       ctx.addIssue({
         code: "custom",
-        path: ["minPrice"],
-        message: "minPrice cannot be greater than maxPrice",
+        path: ["minPriceAgorot"],
+        message: "minPriceAgorot cannot be greater than maxPriceAgorot",
       });
     }
   });

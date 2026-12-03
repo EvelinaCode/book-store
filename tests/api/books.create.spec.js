@@ -25,7 +25,7 @@ test.describe("POST /api/books", () => {
       expect(book.title).toBe(validBook.title);
       expect(book.author).toBe(validBook.author);
       expect(book.category).toBe(validBook.category);
-      expect(book.price).toBe(validBook.price);
+      expect(book.priceAgorot).toBe(validBook.priceAgorot);
       expect(book.stock).toBe(validBook.stock);
       expect(book.isbn).toBe(validBook.isbn);
       expect(book.description).toBe(validBook.description);
@@ -105,11 +105,14 @@ test.describe("POST /api/books", () => {
     expect(body.details).toContain("ISBN is required");
   });
 
-  test("returns 400 when price is negative", async ({ request, admin }) => {
+  test("returns 400 when priceAgorot is negative", async ({
+    request,
+    admin,
+  }) => {
     const response = await request.post("/api/books", {
       data: {
         ...validBook,
-        price: -10,
+        priceAgorot: -10,
       },
       headers: { Authorization: `Bearer ${admin.token}` },
     });
@@ -119,9 +122,10 @@ test.describe("POST /api/books", () => {
     const body = await response.json();
 
     expect(body.error).toBe("Validation failed");
-    expect(body.details).toContain("Price must be a non-negative number");
+    expect(body.details).toContain(
+      "Price must be a non-negative integer in agorot",
+    );
   });
-
   test("returns 400 when stock is negative", async ({ request, admin }) => {
     const response = await request.post("/api/books", {
       data: {
@@ -177,4 +181,26 @@ test.describe("POST /api/books", () => {
       }
     }
   });
+});
+
+test("returns 400 when priceAgorot is not an integer", async ({
+  request,
+  admin,
+}) => {
+  const response = await request.post("/api/books", {
+    data: {
+      ...validBook,
+      priceAgorot: 99.5,
+    },
+    headers: { Authorization: `Bearer ${admin.token}` },
+  });
+
+  expect(response.status()).toBe(400);
+
+  const body = await response.json();
+
+  expect(body.error).toBe("Validation failed");
+  expect(body.details).toContain(
+    "Price must be a non-negative integer in agorot",
+  );
 });

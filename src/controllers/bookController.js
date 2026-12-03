@@ -16,8 +16,8 @@ const getAllBooks = async (req, res) => {
     search,
     category,
     author,
-    minPrice,
-    maxPrice,
+    minPriceAgorot,
+    maxPriceAgorot,
     inStock,
     sort,
   } = res.locals.validatedQuery;
@@ -28,8 +28,8 @@ const getAllBooks = async (req, res) => {
     search,
     category,
     author,
-    minPrice,
-    maxPrice,
+    minPriceAgorot,
+    maxPriceAgorot,
     inStock: inStock !== undefined ? inStock === "true" : undefined,
     sort,
   };

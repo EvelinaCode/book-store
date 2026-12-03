@@ -17,7 +17,7 @@ model Book {
   title       String
   author      String
   category    String
-  price       Float
+  priceAgorot Int
   stock       Int
   description String?
   isbn        String   @unique

@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const priceAgorotSchema = z
+  .number({ error: "Price must be a non-negative integer in agorot" })
+  .int("Price must be a non-negative integer in agorot")
+  .nonnegative("Price must be a non-negative integer in agorot");
+
 export const createBookSchema = z.object({
   title: z.string({ error: "Title is required" }).min(1, "Title is required"),
 
@@ -11,9 +16,7 @@ export const createBookSchema = z.object({
     .string({ error: "Category is required" })
     .min(1, "Category is required"),
 
-  price: z
-    .number({ error: "Price must be a non-negative number" })
-    .nonnegative("Price must be a non-negative number"),
+  priceAgorot: priceAgorotSchema,
 
   stock: z
     .number({ error: "Stock must be a non-negative integer" })
@@ -42,10 +45,7 @@ export const patchBookSchema = z
       .min(1, "Category cannot be empty")
       .optional(),
 
-    price: z
-      .number({ error: "Price must be a non-negative number" })
-      .nonnegative("Price must be a non-negative number")
-      .optional(),
+    priceAgorot: priceAgorotSchema.optional(),
 
     stock: z
       .number({ error: "Stock must be a non-negative integer" })

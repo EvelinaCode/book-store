@@ -4,8 +4,8 @@ const findBooks = async ({
   category,
   search,
   author,
-  minPrice,
-  maxPrice,
+  minPriceAgorot,
+  maxPriceAgorot,
   inStock,
   sort,
   page,
@@ -31,15 +31,15 @@ const findBooks = async ({
     };
   }
 
-  if (minPrice !== undefined || maxPrice !== undefined) {
-    where.price = {};
+  if (minPriceAgorot !== undefined || maxPriceAgorot !== undefined) {
+    where.priceAgorot = {};
 
-    if (minPrice !== undefined) {
-      where.price.gte = minPrice;
+    if (minPriceAgorot !== undefined) {
+      where.priceAgorot.gte = minPriceAgorot;
     }
 
-    if (maxPrice !== undefined) {
-      where.price.lte = maxPrice;
+    if (maxPriceAgorot !== undefined) {
+      where.priceAgorot.lte = maxPriceAgorot;
     }
   }
 
@@ -52,8 +52,8 @@ const findBooks = async ({
   }
 
   const sortOptions = {
-    price_asc: { price: "asc" },
-    price_desc: { price: "desc" },
+    price_asc: { priceAgorot: "asc" },
+    price_desc: { priceAgorot: "desc" },
     title_asc: { title: "asc" },
     title_desc: { title: "desc" },
     createdAt_asc: { createdAt: "asc" },
@@ -88,7 +88,7 @@ const createBook = async ({
   title,
   author,
   category,
-  price,
+  priceAgorot,
   stock,
   isbn,
   description,
@@ -98,7 +98,7 @@ const createBook = async ({
       title,
       author,
       category,
-      price,
+      priceAgorot,
       stock,
       isbn,
       description,
@@ -114,7 +114,7 @@ const findBookById = async (id) => {
 
 const updateBook = async (
   id,
-  { title, author, category, price, stock, isbn, description },
+  { title, author, category, priceAgorot, stock, isbn, description },
 ) => {
   try {
     return await prisma.book.update({
@@ -123,7 +123,7 @@ const updateBook = async (
         title,
         author,
         category,
-        price,
+        priceAgorot,
         stock,
         isbn,
         description,
@@ -143,7 +143,7 @@ const patchBook = async (id, bookData) => {
     "title",
     "author",
     "category",
-    "price",
+    "priceAgorot",
     "stock",
     "isbn",
     "description",

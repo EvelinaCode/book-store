@@ -12,7 +12,7 @@ test.describe("PUT /api/books/:id", () => {
       title: "Updated Test Book",
       author: "Updated Author",
       category: "Updated Category",
-      price: 50,
+      priceAgorot: 5000,
       stock: 20,
       isbn: "978-0132350999",
       description: "Updated book description",
@@ -31,7 +31,7 @@ test.describe("PUT /api/books/:id", () => {
     expect(updatedBookResponse.title).toBe(updatedBook.title);
     expect(updatedBookResponse.author).toBe(updatedBook.author);
     expect(updatedBookResponse.category).toBe(updatedBook.category);
-    expect(Number(updatedBookResponse.price)).toBe(updatedBook.price);
+    expect(updatedBookResponse.priceAgorot).toBe(updatedBook.priceAgorot);
     expect(updatedBookResponse.stock).toBe(updatedBook.stock);
     expect(updatedBookResponse.isbn).toBe(updatedBook.isbn);
     expect(updatedBookResponse.description).toBe(updatedBook.description);

@@ -20,7 +20,13 @@ describe("getBooks", () => {
 
     const expectedResult = {
       data: [
-        { id: 1, title: "Book 1", author: "Author 1", price: 20, stock: 5 },
+        {
+          id: 1,
+          title: "Book 1",
+          author: "Author 1",
+          priceAgorot: 2000,
+          stock: 5,
+        },
       ],
       pagination: {
         page: 1,

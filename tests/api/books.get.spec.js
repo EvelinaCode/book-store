@@ -23,7 +23,7 @@ test.describe("GET /api/books", () => {
     expect(responseBook.title).toBe(book.title);
     expect(responseBook.author).toBe(book.author);
     expect(responseBook.category).toBe(book.category);
-    expect(responseBook.price).toBe(book.price);
+    expect(responseBook.priceAgorot).toBe(book.priceAgorot);
     expect(responseBook.stock).toBe(book.stock);
     expect(responseBook.isbn).toBe(book.isbn);
     expect(responseBook.description).toBe(book.description);
@@ -86,7 +86,7 @@ test.describe("GET /api/books", () => {
 
     const body = await response.json();
 
-    const prices = body.data.map((book) => Number(book.price));
+    const prices = body.data.map((book) => book.priceAgorot);
 
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
   });
@@ -167,7 +167,7 @@ test.describe("GET /api/books", () => {
 
   test("filters books by minimum price", async ({ request, sortingBooks }) => {
     const response = await request.get(
-      "/api/books?category=Sorting%20Test&minPrice=20",
+      "/api/books?category=Sorting%20Test&minPriceAgorot=2000",
     );
 
     expect(response.status()).toBe(200);
@@ -177,13 +177,13 @@ test.describe("GET /api/books", () => {
     expect(body.data).toHaveLength(2);
 
     for (const book of body.data) {
-      expect(Number(book.price)).toBeGreaterThanOrEqual(20);
+      expect(book.priceAgorot).toBeGreaterThanOrEqual(2000);
     }
   });
 
   test("filters books by maximum price", async ({ request, sortingBooks }) => {
     const response = await request.get(
-      "/api/books?category=Sorting%20Test&maxPrice=20",
+      "/api/books?category=Sorting%20Test&maxPriceAgorot=2000",
     );
 
     expect(response.status()).toBe(200);
@@ -193,13 +193,13 @@ test.describe("GET /api/books", () => {
     expect(body.data).toHaveLength(2);
 
     for (const book of body.data) {
-      expect(Number(book.price)).toBeLessThanOrEqual(20);
+      expect(book.priceAgorot).toBeLessThanOrEqual(2000);
     }
   });
 
   test("filters books by price range", async ({ request, sortingBooks }) => {
     const response = await request.get(
-      "/api/books?category=Sorting%20Test&minPrice=15&maxPrice=25",
+      "/api/books?category=Sorting%20Test&minPriceAgorot=1500&maxPriceAgorot=2500",
     );
 
     expect(response.status()).toBe(200);
@@ -207,7 +207,7 @@ test.describe("GET /api/books", () => {
     const body = await response.json();
 
     expect(body.data).toHaveLength(1);
-    expect(Number(body.data[0].price)).toBe(20);
+    expect(body.data[0].priceAgorot).toBe(2000);
   });
 
   test("filters books that are in stock", async ({ request, sortingBooks }) => {
@@ -243,35 +243,43 @@ test.describe("GET /api/books", () => {
   });
 
   test("rejects a negative minimum price", async ({ request }) => {
-    const response = await request.get("/api/books?minPrice=-1");
+    const response = await request.get("/api/books?minPriceAgorot=-1");
 
     expect(response.status()).toBe(400);
 
     const body = await response.json();
 
-    expect(body.details).toContain("minPrice must be a non-negative number");
+    expect(body.details).toContain(
+      "Price must be a non-negative integer in agorot",
+    );
   });
 
   test("rejects an invalid maximum price", async ({ request }) => {
-    const response = await request.get("/api/books?maxPrice=abc");
+    const response = await request.get("/api/books?maxPriceAgorot=abc");
 
     expect(response.status()).toBe(400);
 
     const body = await response.json();
 
-    expect(body.details).toContain("maxPrice must be a non-negative number");
+    expect(body.details).toContain(
+      "Price must be a non-negative integer in agorot",
+    );
   });
 
   test("rejects a price range where minimum is greater than maximum", async ({
     request,
   }) => {
-    const response = await request.get("/api/books?minPrice=100&maxPrice=20");
+    const response = await request.get(
+      "/api/books?minPriceAgorot=10000&maxPriceAgorot=2000",
+    );
 
     expect(response.status()).toBe(400);
 
     const body = await response.json();
 
-    expect(body.details).toContain("minPrice cannot be greater than maxPrice");
+    expect(body.details).toContain(
+      "minPriceAgorot cannot be greater than maxPriceAgorot",
+    );
   });
 
   test("rejects an invalid inStock value", async ({ request }) => {
@@ -291,7 +299,7 @@ test.describe("GET /api/books", () => {
 
     const body = await response.json();
 
-    const prices = body.data.map((book) => Number(book.price));
+    const prices = body.data.map((book) => book.priceAgorot);
 
     expect(prices).toEqual(
       [...prices].sort((firstPrice, secondPrice) => secondPrice - firstPrice),

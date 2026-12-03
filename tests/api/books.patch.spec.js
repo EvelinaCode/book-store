@@ -4,7 +4,7 @@ test.describe("PATCH /api/books/:id", () => {
   test("updates only the provided field", async ({ request, book, admin }) => {
     const response = await request.patch(`/api/books/${book.id}`, {
       data: {
-        price: 99.99,
+        priceAgorot: 9999,
       },
       headers: {
         Authorization: `Bearer ${admin.token}`,
@@ -15,7 +15,7 @@ test.describe("PATCH /api/books/:id", () => {
 
     const updatedBook = await response.json();
 
-    expect(Number(updatedBook.price)).toBe(99.99);
+    expect(updatedBook.priceAgorot).toBe(9999);
     expect(updatedBook.title).toBe(book.title);
     expect(updatedBook.author).toBe(book.author);
     expect(updatedBook.category).toBe(book.category);
@@ -42,7 +42,7 @@ test.describe("PATCH /api/books/:id", () => {
 
     expect(updatedBook.isbn).toBe(newIsbn);
     expect(updatedBook.title).toBe(book.title);
-    expect(updatedBook.price).toBe(book.price);
+    expect(updatedBook.priceAgorot).toBe(book.priceAgorot);
   });
 
   test("updates description", async ({ request, book, admin }) => {
@@ -70,7 +70,7 @@ test.describe("PATCH /api/books/:id", () => {
     const response = await request.patch(`/api/books/${book.id}`, {
       data: {
         title: "Updated Title",
-        price: 49.99,
+        priceAgorot: 4999,
         stock: 25,
         description: "Updated description",
       },
@@ -84,7 +84,7 @@ test.describe("PATCH /api/books/:id", () => {
     const updatedBook = await response.json();
 
     expect(updatedBook.title).toBe("Updated Title");
-    expect(Number(updatedBook.price)).toBe(49.99);
+    expect(updatedBook.priceAgorot).toBe(4999);
     expect(updatedBook.stock).toBe(25);
     expect(updatedBook.description).toBe("Updated description");
 
@@ -93,10 +93,14 @@ test.describe("PATCH /api/books/:id", () => {
     expect(updatedBook.isbn).toBe(book.isbn);
   });
 
-  test("returns 400 for negative price", async ({ request, book, admin }) => {
+  test("returns 400 for negative priceAgorot", async ({
+    request,
+    book,
+    admin,
+  }) => {
     const response = await request.patch(`/api/books/${book.id}`, {
       data: {
-        price: -5,
+        priceAgorot: -5,
       },
       headers: {
         Authorization: `Bearer ${admin.token}`,
@@ -108,7 +112,9 @@ test.describe("PATCH /api/books/:id", () => {
     const body = await response.json();
 
     expect(body.error).toBe("Validation failed");
-    expect(body.details).toContain("Price must be a non-negative number");
+    expect(body.details).toContain(
+      "Price must be a non-negative integer in agorot",
+    );
   });
 
   test("returns 400 when no fields are provided", async ({
@@ -244,7 +250,7 @@ test.describe("PATCH /api/books/:id", () => {
   test("returns 404 for non-existing book", async ({ request, admin }) => {
     const response = await request.patch("/api/books/999999", {
       data: {
-        price: 50,
+        priceAgorot: 5000,
       },
       headers: {
         Authorization: `Bearer ${admin.token}`,
