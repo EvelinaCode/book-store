@@ -38,5 +38,15 @@ const addItemToCart = async (userId, bookId, quantity) => {
   // 5. Create a new cart item
   return cartRepository.createCartItem(cart.id, bookId, quantity);
 };
+const getCart = async (userId) => {
+  const cart = await cartRepository.findCartByUserId(userId);
 
-export { addItemToCart };
+  if (!cart) {
+    return {
+      items: [],
+    };
+  }
+
+  return cart;
+};
+export { addItemToCart, getCart };

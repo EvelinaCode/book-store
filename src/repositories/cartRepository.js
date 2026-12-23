@@ -4,6 +4,13 @@ import prisma from "../config/prisma.js";
 const findCartByUserId = async (userId) => {
   return prisma.cart.findUnique({
     where: { userId },
+    include: {
+      items: {
+        include: {
+          book: true,
+        },
+      },
+    },
   });
 };
 
