@@ -5,4 +5,7 @@ const addCartItemSchema = z.object({
   quantity: z.number().int().positive(),
 });
 
-export { addCartItemSchema };
+const updateCartItemSchema = z.object({
+  quantity: z.number().int().positive(),
+});
+export { addCartItemSchema, updateCartItemSchema };

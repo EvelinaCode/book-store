@@ -52,10 +52,22 @@ const updateCartItemQuantity = async (itemId, quantity) => {
   });
 };
 
+const findCartItemByUserId = async (userId, bookId) => {
+  return prisma.cartItem.findFirst({
+    where: {
+      bookId,
+      cart: {
+        userId,
+      },
+    },
+  });
+};
+
 export {
   findCartByUserId,
   createCart,
   findCartItem,
+  findCartItemByUserId,
   createCartItem,
   updateCartItemQuantity,
 };

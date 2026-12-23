@@ -49,4 +49,28 @@ const getCart = async (userId) => {
 
   return cart;
 };
-export { addItemToCart, getCart };
+
+const updateCartItem = async (userId, bookId, quantity) => {
+  // 1. Find the item in the user's cart
+  const cartItem = await cartRepository.findCartItemByUserId(userId, bookId);
+
+  if (!cartItem) {
+    throw new AppError("Cart item not found", 404);
+  }
+
+  // 2. Check available stock
+  const book = await findBookById(bookId);
+
+  if (!book) {
+    throw new AppError("Book not found", 404);
+  }
+
+  if (quantity > book.stock) {
+    throw new AppError("Not enough stock available", 400);
+  }
+
+  // 3. Update the item's quantity
+  return cartRepository.updateCartItemQuantity(cartItem.id, quantity);
+};
+
+export { addItemToCart, getCart, updateCartItem };

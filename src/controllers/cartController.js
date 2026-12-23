@@ -1,6 +1,7 @@
 import {
   addItemToCart as addItemToCartService,
   getCart as getCartService,
+  updateCartItem as updateCartItemService,
 } from "../services/cartService.js";
 
 const addItemToCart = async (req, res) => {
@@ -19,5 +20,13 @@ const getCart = async (req, res) => {
 
   res.status(200).json(cart);
 };
+const updateCartItem = async (req, res) => {
+  const userId = req.user.id;
+  const bookId = Number(req.params.bookId);
+  const { quantity } = req.body;
 
-export { addItemToCart, getCart };
+  const cartItem = await updateCartItemService(userId, bookId, quantity);
+
+  res.status(200).json(cartItem);
+};
+export { addItemToCart, getCart, updateCartItem };
