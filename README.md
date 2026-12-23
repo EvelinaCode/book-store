@@ -40,39 +40,42 @@ The project includes user authentication, role-based authorization, book managem
 
 ## Setup
 
-1. Install dependencies:
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/EvelinaCode/book-store.git
+   cd book-store
+   ```
+
+2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Create a `.env` file in the project root:
+3. Create your local environment file:
 
-   ```env
-   DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/bookstore"
-   JWT_SECRET="replace-this-with-a-long-random-secret"
-   PORT=3000
-
-   ADMIN_EMAIL="admin@example.com"
-   ADMIN_PASSWORD="your-secure-password"
-
-   OPENROUTER_API_KEY="your-openrouter-api-key"
-   OPENROUTER_MODEL="google/gemini-2.5-flash-lite"
+   ```bash
+   cp .env.example .env
    ```
 
-3. Apply database migrations:
+4. Update `.env` with your local configuration, including your PostgreSQL connection details and JWT secret.
+
+5. Make sure the PostgreSQL database specified in `DATABASE_URL` exists.
+
+6. Apply database migrations:
 
    ```bash
    npx prisma migrate dev
    ```
 
-4. Add sample books and create the admin account:
+7. Add sample books and create the admin account:
 
    ```bash
    npm run seed
    ```
 
-5. Start the development server:
+8. Start the development server:
 
    ```bash
    npm run dev
