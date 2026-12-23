@@ -1,18 +1,22 @@
 # Book Store API
 
-REST API for a book store, built with Node.js, Express, Prisma, PostgreSQL, and JavaScript.
+A REST API for an online book store, built with Node.js, Express, Prisma, PostgreSQL, and JavaScript.
 
 The project includes user authentication, role-based authorization, book management, shopping cart functionality, and AI-powered book recommendations.
 
 ## Features
 
-- Browse books with pagination, search, filters, and sorting.
+- Browse books with pagination, search, filtering, and sorting.
 - Create, update, and delete books (admin only).
 - Register users, log in, and retrieve the authenticated user's profile.
 - Support USER and ADMIN roles with role-based authorization.
 - Allow admins to view users and activate or deactivate accounts.
 - Prevent inactive users from accessing protected endpoints.
 - Add books to a shopping cart.
+- View the shopping cart and its items.
+- Update item quantities and remove individual items.
+- Clear the entire shopping cart.
+- Validate available stock when adding or updating cart items.
 - Get AI-powered book recommendations based on natural language preferences.
 - Use OpenRouter with Google Gemini for book recommendations.
 - Recommend only books available in the database.
@@ -90,7 +94,7 @@ AI recommendations require a valid OpenRouter API key and model configuration.
 
 ## Authentication
 
-Register a user:
+### Register a user
 
 ```http
 POST /api/auth/register
@@ -103,7 +107,7 @@ Content-Type: application/json
 }
 ```
 
-Log in to receive a JWT:
+### Log in
 
 ```http
 POST /api/auth/login
@@ -114,6 +118,8 @@ Content-Type: application/json
   "password": "secure-password"
 }
 ```
+
+The login endpoint returns a JWT.
 
 Use the token for authenticated endpoints:
 
@@ -172,17 +178,23 @@ All admin endpoints require authentication and the `ADMIN` role.
 
 ### Shopping Cart
 
-All cart endpoints require authentication.
+All cart endpoints require authentication. Each user can access and modify only their own cart.
 
-| Method | Endpoint          | Description             |
-| ------ | ----------------- | ----------------------- |
-| `POST` | `/api/cart/items` | Add a book to the cart. |
+| Method   | Endpoint                  | Description                         |
+| -------- | ------------------------- | ----------------------------------- |
+| `GET`    | `/api/cart`               | Get the authenticated user's cart.  |
+| `POST`   | `/api/cart/items`         | Add a book to the cart.             |
+| `PATCH`  | `/api/cart/items/:bookId` | Update the quantity of a cart item. |
+| `DELETE` | `/api/cart/items/:bookId` | Remove a book from the cart.        |
+| `DELETE` | `/api/cart`               | Remove all items from the cart.     |
 
 ### AI Recommendations
 
 Get personalized book recommendations based on natural language preferences.
 
 The endpoint requires authentication.
+
+**Request:**
 
 ```http
 POST /api/ai/recommendations
@@ -194,7 +206,7 @@ Content-Type: application/json
 }
 ```
 
-Example response:
+**Example response:**
 
 ```json
 {
@@ -220,3 +232,19 @@ The AI recommendation service:
 - Uses only existing books from the database.
 - Includes an explanation for each recommendation.
 - Supports recommendations in the same language as the user's request.
+
+## Testing
+
+The project includes API tests written with Playwright and unit tests written with Vitest.
+
+Run API tests:
+
+```bash
+npm test
+```
+
+Run unit tests:
+
+```bash
+npm run test:unit -- --run
+```
