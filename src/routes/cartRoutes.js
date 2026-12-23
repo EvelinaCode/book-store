@@ -10,6 +10,8 @@ import {
   addItemToCart,
   getCart,
   updateCartItem,
+  removeCartItem,
+  clearCart,
 } from "../controllers/cartController.js";
 const router = express.Router();
 
@@ -26,4 +28,10 @@ router.patch(
   validate(updateCartItemSchema),
   asyncHandler(updateCartItem),
 );
+router.delete(
+  "/items/:bookId",
+  authenticateToken,
+  asyncHandler(removeCartItem),
+);
+router.delete("/", authenticateToken, asyncHandler(clearCart));
 export default router;

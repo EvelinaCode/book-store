@@ -63,6 +63,19 @@ const findCartItemByUserId = async (userId, bookId) => {
   });
 };
 
+const deleteCartItem = async (itemId) => {
+  return prisma.cartItem.delete({
+    where: { id: itemId },
+  });
+};
+const deleteCartItemsByUserId = async (userId) => {
+  return prisma.cartItem.deleteMany({
+    where: {
+      cart: { userId },
+    },
+  });
+};
+
 export {
   findCartByUserId,
   createCart,
@@ -70,4 +83,6 @@ export {
   findCartItemByUserId,
   createCartItem,
   updateCartItemQuantity,
+  deleteCartItem,
+  deleteCartItemsByUserId,
 };

@@ -73,4 +73,19 @@ const updateCartItem = async (userId, bookId, quantity) => {
   return cartRepository.updateCartItemQuantity(cartItem.id, quantity);
 };
 
-export { addItemToCart, getCart, updateCartItem };
+const removeCartItem = async (userId, bookId) => {
+  // 1. Find the item in the user's cart
+  const cartItem = await cartRepository.findCartItemByUserId(userId, bookId);
+
+  if (!cartItem) {
+    throw new AppError("Cart item not found", 404);
+  }
+
+  // 2. Remove the item
+  return cartRepository.deleteCartItem(cartItem.id);
+};
+const clearCart = async (userId) => {
+  await cartRepository.deleteCartItemsByUserId(userId);
+};
+
+export { addItemToCart, getCart, updateCartItem, removeCartItem, clearCart };

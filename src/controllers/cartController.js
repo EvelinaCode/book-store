@@ -2,6 +2,8 @@ import {
   addItemToCart as addItemToCartService,
   getCart as getCartService,
   updateCartItem as updateCartItemService,
+  removeCartItem as removeCartItemService,
+  clearCart as clearCartService,
 } from "../services/cartService.js";
 
 const addItemToCart = async (req, res) => {
@@ -29,4 +31,23 @@ const updateCartItem = async (req, res) => {
 
   res.status(200).json(cartItem);
 };
-export { addItemToCart, getCart, updateCartItem };
+const removeCartItem = async (req, res) => {
+  const userId = req.user.id;
+  const bookId = Number(req.params.bookId);
+
+  await removeCartItemService(userId, bookId);
+
+  res.status(200).json({
+    message: "Cart item removed successfully",
+  });
+};
+const clearCart = async (req, res) => {
+  const userId = req.user.id;
+
+  await clearCartService(userId);
+
+  res.status(200).json({
+    message: "Cart cleared successfully",
+  });
+};
+export { addItemToCart, getCart, updateCartItem, removeCartItem, clearCart };
