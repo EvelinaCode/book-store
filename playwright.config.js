@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
+import dotenv from "dotenv";
 
+dotenv.config({ path: ".env.test", override: true });
 export default defineConfig({
   testDir: "./tests",
   // The tests share one database, so running them serially prevents data races.
@@ -10,7 +12,7 @@ export default defineConfig({
   },
 
   webServer: {
-    command: "node src/server.js",
+    command: "node --env-file=.env.test src/server.js",
     env: {
       PORT: "3001",
     },

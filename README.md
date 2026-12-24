@@ -240,11 +240,43 @@ The AI recommendation service:
 
 The project includes API tests written with Playwright and unit tests written with Vitest.
 
-Run API tests:
+### API Tests (Playwright)
 
-```bash
-npm test
-```
+The API tests use a separate PostgreSQL database to avoid modifying development data.
+
+1. Create a test database named `bookstore_test`:
+
+   ```bash
+   createdb bookstore_test
+   ```
+
+2. Create a `.env.test` file in the project root with your local test database configuration:
+
+   ```env
+   DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/bookstore_test?schema=public"
+   JWT_SECRET=test_only_secret
+   PORT=3001
+   ```
+
+   Replace `USER` and `PASSWORD` with your local PostgreSQL credentials.
+
+3. Apply the existing migrations to the test database:
+
+   ```bash
+   node --env-file=.env.test ./node_modules/prisma/build/index.js migrate deploy
+   ```
+
+4. Run the API tests:
+
+   ```bash
+   npm test
+   ```
+
+Playwright loads `.env.test` and starts a separate API server on port 3001. Test data is isolated from the development database.
+
+**Important:** Do not configure `.env.test` to point to your development database. The `.env.test` file is excluded from Git and should not be committed.
+
+### Unit Tests (Vitest)
 
 Run unit tests:
 
