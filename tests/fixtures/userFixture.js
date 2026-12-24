@@ -10,19 +10,19 @@ export const test = base.extend({
     const email = `test-user-${Date.now()}@example.com`;
     const password = "CorrectPassword123";
 
-    const registerResponse = await request.post("/api/auth/register", {
-      data: {
-        name: "Test User",
-        email,
-        password,
-      },
-    });
-
-    if (registerResponse.status() !== 201) {
-      throw new Error("Failed to create test user");
-    }
-
     try {
+      const registerResponse = await request.post("/api/auth/register", {
+        data: {
+          name: "Test User",
+          email,
+          password,
+        },
+      });
+
+      if (registerResponse.status() !== 201) {
+        throw new Error("Failed to create test user");
+      }
+
       const loginResponse = await request.post("/api/auth/login", {
         data: {
           email,
